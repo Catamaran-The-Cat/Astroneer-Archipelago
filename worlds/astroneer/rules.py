@@ -85,9 +85,7 @@ def set_all_entrance_rules(world: AstroneerWorld) -> None:
 
 
 def set_all_location_rules(world: AstroneerWorld) -> None:
-    has_power = Has("Small Solar")
-    thats_weird = world.get_location("Well, That's Weird")
-    world.set_rule(thats_weird, has_power)
+    pass
 
     # Location rules work no differently from Entrance rules.
     # Most of our locations are chests that can simply be opened by walking up to them.

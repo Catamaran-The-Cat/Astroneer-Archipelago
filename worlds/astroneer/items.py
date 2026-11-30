@@ -205,7 +205,7 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "Small Canister": ItemClassification.progression | ItemClassification.useful,
     "Beacon": ItemClassification.useful,
     "Worklight": ItemClassification.filler,
-    "Glowsticks": ItemClassification.filler,
+    "Glowsticks": ItemClassification.progression | ItemClassification.useful,
     "Floodlight": ItemClassification.filler,
     "Small Generator": ItemClassification.progression | ItemClassification.useful,
     "Power Cells": ItemClassification.progression | ItemClassification.useful,
@@ -397,16 +397,53 @@ def create_all_items(world: AstroneerWorld) -> None:
     # We must make sure that when there are six locations, there are six items,
     # and when there are seven locations, there are seven items.
 
-    # Creating items should generally be done via the world's create_item method.
-    # First, we create a list containing all the items that always exist.
+    # A list containing all the default unlocked research catalog items.
+    starting_research_catalog_items = ["Small Printer", "Tethers", "Oxygen Filters", "Small Canister", "Beacon",
+                                       "Worklight", "Small Generator", "Medium Printer", "Medium Platform A",
+                                       "Medium Storage", "Rover Seat", "Large Printer", "Research Chamber",
+                                       "Large Platform A", "Shelter"]
+    # A list containing all the non-default and non-mission unlocked research catalog items
+    research_catalog_items = ["Packager", "Leveling Block", "Tapper", "Small Print Filter", "Oxygen Tank",
+                              "Portable Oxygenator", "Glowsticks", "Floodlight", "Power Cells", "Small Solar",
+                              "Small Wind Turbine", "Small Battery", "Boost Mod", "Wide Mod", "Narrow Mod",
+                              "Inhibitor Mod", "Alignment Mod", "Drill Mod 1", "Drill Mod 2", "Drill Mod 3", "Dynamite",
+                              "Fireworks", "Small Camera", "Small Trumpet Horn", "Holographic Figurine",
+                              "Terrain Analyzer", "Probe Scanner", "Solid-Fuel Jump Jet", "Hydrazine Jet Pack",
+                              "Oxygenator", "Medium Shredder", "Field Shelter", "Medium Print Filter", "Auto Arm",
+                              "Medium Resource Canister", "Medium Fluid & Soil Canister", "Medium Gas Canister",
+                              "Power Sensor", "Storage Sensor", "Battery Sensor", "Button Repeater",
+                              "Proximity Repeater", "Delay Repeater", "Count Repeater", "Power Extenders",
+                              "Power Switch", "Splitter", "Medium Generator", "Medium Solar Panel",
+                              "Medium Wind Turbine", "Medium Battery", "RTG", "Medium Platform B", "Medium Platform C",
+                              "Tall Platform", "Medium T-Platform", "Medium Stacked Platform", "Medium Storage Silo",
+                              "Tall Storage", "Tractor", "Trailer", "Medium Buggy Horn", "Winch", "Paver",
+                              "Drill Strength 1", "Drill Strength 2", "Drill Strength 3", "Solid-Fuel Thruster",
+                              "Hydrazine Thruster", "Rail Post Bundle", "Tall Rail Post Bundle", "Rail Junction Bundle",
+                              "Walkway Bundle", "Icon Sign", "Robo Bonsai", "Snow Globe", "Ship in a Bottle",
+                              "Model Planet", "Lava Lamp", "Helmet Lava Lamp", "Simulated Aquarium", "Tether Dropper",
+                              "Smelting Furnace", "Soil Centrifuge", "Chemistry Lab", "Atmospheric Condenser",
+                              "Large Print Filter", "Trade Platform", "Large Shredder", "Large Solar Panel",
+                              "Large Wind Turbine", "Large Battery", "Large Platform B", "Large Platform C",
+                              "Large T-Platform", "Large Curved Platform", "Large Extended Platform",
+                              "Large Stacked Platform", "Large Resource Canister", "Large Storage",
+                              "Large Storage Silo A", "Large Storage Silo B", "Large Active Storage",
+                              "Large Gas Canister", "Large Fluid & Soil Canister", "Buggy", "Large Rover Seat",
+                              "Medium Rover", "Crane", "Large Fog Horn", "Rail Engine", "Rail Car",
+                              "Recreational Sphere", "Auto Extractor", "Extra Large Shredder", "Solar Array",
+                              "XL Wind Turbine", "Medium Sensor Arch", "XL Sensor Arch", "XL Sensor Canopy",
+                              "Large Sensor Ring", "Large Sensor Hoop A", "Large Sensor Hoop B", "XL Sensor Hoop A",
+                              "XL Sensor Hoop B", "Extra Large Platform A", "Extra Large Platform B",
+                              "Extra Large Platform C", "Extra Large Curved Platform", "XL Extended Platform",
+                              "Figurine Platform", "Extra Large Storage", "Large Rover", "Landing Pad", "Small Shuttle",
+                              "Medium Shuttle", "Large Shuttle", "Rail Station"]
 
-    itempool: list[Item] = [
-        world.create_item("Floodlight"),
-        world.create_item("Small Shuttle"),
-        world.create_item("Solid-Fuel Thruster"),
-        world.create_item("Smelting Furnace"),
-        world.create_item("Small Solar"),
-    ]
+    # Initial definition of all the items to be added to the item pool
+    itempool: list[Item] = []
+
+    # Add all the non-mission and non-defualt research catalog items to the itempool
+    # for every item
+    for item in research_catalog_items:
+        itempool.append(world.create_item(item))
 
     # Some items may only exist if the player enables certain options.
     # In our case, If the hammer option is enabled, the sixth item is the Hammer.
@@ -480,8 +517,6 @@ def create_all_items(world: AstroneerWorld) -> None:
     # Players can add precollected items themselves via the generic "start_inventory" option.
     # If you want to add your own precollected items, you can do so via world.push_precollected().
 
-    # A list containing all the default unlocked research catalog items.
-    starting_research_catalog_items = ["Small Shuttle"]
     # Add all the starting catalog items
     # for every item
     for starting_item in starting_research_catalog_items:

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from BaseClasses import ItemClassification, Location
+from BaseClasses import Location, Region
 
-from . import items
+from . import items, regions
 
 if TYPE_CHECKING:
     from .world import AstroneerWorld
@@ -33,7 +33,7 @@ LOCATION_NAME_TO_ID = {
     "Medium Battery": 1111 + ASTRONEER_ID, # Trailhead01_1.1.1.1.1.1.1.1
     "High Tech Spec": 1112 + ASTRONEER_ID, # Trailhead01_1.1.1.1.1.1.1.1.1 (that's a lot of 1s)
     # CraftingAndExplorationMissionPathData
-    "Smeltering Hot": 1113 + ASTRONEER_ID, # Trailhead01_1.1.1.1.2
+    "Smelteringly Hot": 1113 + ASTRONEER_ID, # Trailhead01_1.1.1.1.2
     "To Parts Unknown": 1114 + ASTRONEER_ID, # Trailhead01_1.1.1.1.2.1
     "Forward Progress": 1115 + ASTRONEER_ID, # Trailhead01_1.1.1.1.2.1.1
     "Safe as Houses": 1116 + ASTRONEER_ID, # Trailhead01_1.1.1.1.2.1.1.1
@@ -279,9 +279,42 @@ def create_all_locations(world: AstroneerWorld) -> None:
     create_events(world)
 
 
+def create_location_region(world: AstroneerWorld, location_names: list, parent_regions: list = []) -> None:
+    """
+    Creates a region and puts a location into it. This is used for easier logic.
+    @param location_names is a list of strings which are the names of the locations
+    @param parent_regions is a list of strings which are the names of the parent regions
+    """
+
+    # Convert all the location region name strings into Region classes
+    # initital list
+    parent_regions = []
+    # for every location
+    for location in parent_regions:
+        # get the Region class and add it to the list
+        parent_regions.append(world.get_region(location))
+
+    # Create the region
+    # Figure out the region name
+    # initial definition
+    region_name = ""
+    # for every location
+    for location in location_names:
+        region_name += f"{location} - "
+
+    # remove the last -
+    region_name = region_name[:-3]
+
+    # create the region
+    region = regions.create_region(world, region_name, parent_regions=parent_regions)
+
+    # Add the locations to the region
+    region.add_locations(get_location_names_with_ids(location_names))
+
+
 def create_regular_locations(world: AstroneerWorld) -> None:
-    # Finally, we need to put the Locations ("checks") into their regions.
-    # Once again, before we do anything, we can grab our regions we created by using world.get_region()
+    # Get our regions
+    menu = world.get_region("Menu")
     sylva = world.get_region("Sylva")
     desolo = world.get_region("Desolo")
     calidor = world.get_region("Calidor")
@@ -303,7 +336,7 @@ def create_regular_locations(world: AstroneerWorld) -> None:
     # Aha! So that's why we made that "get_location_names_with_ids" helper method earlier.
     # You also need to pass your overridden Location class.
     sylva_missions = get_location_names_with_ids(
-        ["Planetfall", "Astroneering Bas(e)ics", "Breathing Space", "Resourcing", "Landfilling", "Lights in the Distance", "Well, That's Weird"]
+        ["Planetfall", "Astroneering Bas(e)ics", "Breathing Space", "Resourcing", "Landfilling", "Re-Tooling"]
     )
     sylva.add_locations(sylva_missions, AstroneerLocation)
 
@@ -327,7 +360,54 @@ def create_regular_locations(world: AstroneerWorld) -> None:
 
 
 def create_events(world: AstroneerWorld) -> None:
-    pass
+    """These Events are used mainly for logic."""
+
+    # Get all planet regions
+    sylva = world.get_region("Sylva")
+    desolo = world.get_region("Desolo")
+    calidor = world.get_region("Calidor")
+    vesania = world.get_region("Vesania")
+    novus = world.get_region("Novus")
+    glacio = world.get_region("Glacio")
+    atrox = world.get_region("Atrox")
+
+    # Define all the resource events that should be added.
+    # this is written as [["resource_name" (of type string), [region_1 (of type Region), region_2...]]...]
+    resource_events = [
+                       # Deposits on all planets (aka natural resources)
+                       ["organic deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
+                       ["compound deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
+                       ["resin deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
+                       ["clay deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
+                       ["quartz deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
+                       ["ammonium", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
+                       ["graphite deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
+                       ["laterite deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
+                       ["astronium deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
+                       # Planet specific deposits
+                       ["sphalerite deposit", [sylva, desolo]],
+                       ["wolframite deposit", [desolo, calidor]],
+                       ["malachite deposit", [sylva, calidor]],
+                       ["lithium deposit", [vesania, novus]],
+                       ["hematite deposit", [novus, glacio]],
+                       ["titanite deposit", [vesania, glacio]],
+                       # Gases (aka atmospheric resources)
+                       ["hydrogen atmosphere", [sylva, calidor, vesania, novus]],
+                       ["argon atmosphere", [vesania, glacio]],
+                       ["methane atmosphere", [novus, atrox]],
+                       ["nitrogen atmosphere", [sylva, vesania, atrox]],
+                       ["sulfur atmosphere", [calidor, atrox]],
+                       ["helium atmosphere", [atrox]]
+                      ]
+
+    # Add all the resource events to the pool
+    # for every resource
+    for resource in resource_events:
+        # for every region in that resource group
+        for region in resource[1]:
+            # Add the event to the region
+            region.add_event(f"{region.name.lower()} - {resource[0]}", resource[0], location_type=AstroneerLocation, 
+                             item_type=items.AstroneerItem)
 
     # Sometimes, the player may perform in-game actions that allow them to progress which are not related to Items.
     # In our case, the player must press a button in the top left room to open the final boss door.

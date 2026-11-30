@@ -22,7 +22,9 @@ from . import options as astroneer_options  # rename due to a name conflict with
 # It is recommended that you read these in that specific order, then come back to the world class.
 class AstroneerWorld(World):
     """
-    Explore and reshape distant worlds! Astroneer is set during the 25th century Intergalactic Age of Discovery, where Astroneers explore the frontiers of outer space, risking their lives in harsh environments to unearth rare discoveries and unlock the mysteries of the universe.
+    Explore and reshape distant worlds! Astroneer is set during the 25th century Intergalactic Age of Discovery, where 
+    Astroneers explore the frontiers of outer space, risking their lives in harsh environments to unearth rare 
+    discoveries and unlock the mysteries of the universe.
     """
 
     # The docstring should contain a description of the game, to be displayed on the WebHost.
