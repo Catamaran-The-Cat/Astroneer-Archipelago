@@ -56,15 +56,18 @@ Region:
 
 
 def create_all_regions(world: AstroneerWorld) -> None:
-    # Create the planet (and menu) regions
+    # Create the miscellaneous regions
     menu = create_region(world, "Menu")
+    create_region(world, "Missions", parent_regions=[menu])
+
+    # Create the planet regions
     sylva = create_region(world, "Sylva")
     desolo = create_region(world, "Desolo", couple_regions=[sylva])
     calidor = create_region(world, "Calidor", couple_regions=[sylva, desolo])
     vesania = create_region(world, "Vesania", couple_regions=[sylva, desolo, calidor])
     novus = create_region(world, "Novus", couple_regions=[sylva, desolo, calidor, vesania])
     glacio = create_region(world, "Glacio", couple_regions=[sylva, desolo, calidor, vesania, novus])
-    atrox = create_region(world, "Atrox", couple_regions=[sylva, desolo, calidor, vesania, novus, glacio])
+    create_region(world, "Atrox", couple_regions=[sylva, desolo, calidor, vesania, novus, glacio])
 
     # Connect the menu to the starting planet (sylva for now)
     menu.connect(sylva, f"Menu to Sylva")
