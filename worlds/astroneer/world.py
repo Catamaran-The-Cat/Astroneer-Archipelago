@@ -3,7 +3,7 @@ from typing import Any
 
 from worlds.AutoWorld import World
 
-from . import items, locations, regions, rules, web_world
+from . import items, locations, regions, rules, web_world, constants
 from . import options as astroneer_options  # rename due to a name conflict with World.options
 
 # APQuest will go through all the parts of the world api one step at a time,
@@ -42,8 +42,8 @@ class AstroneerWorld(World):
 
     # Our world class must have a static location_name_to_id and item_name_to_id defined.
     # We define these in regions.py and items.py respectively, so we just set them here.
-    location_name_to_id = locations.LOCATION_NAME_TO_ID
-    item_name_to_id = items.ITEM_NAME_TO_ID
+    location_name_to_id = constants.LOCATION_NAME_TO_ID
+    item_name_to_id = constants.ITEM_NAME_TO_ID
 
     # There is always one region that the generator starts from & assumes you can always go back to.
     # This defaults to "Menu", but you can change it by overriding origin_region_name.

@@ -2,9 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from BaseClasses import Location, Region
-
-from . import items, regions, locations
+from .constants import AstroneerLocation, LOCATION_NAME_TO_ID
 
 if TYPE_CHECKING:
     from .world import AstroneerWorld
@@ -138,7 +136,7 @@ MISSIONS = [
     ["Mystery Shrooms", ["Un-arailable"], None],
     ["Singular Substance", ["Un-arailable"], None],
     ["Training Complete", ["Mystery Shrooms", "Singular Substance"], None],
-    ["Help", ["Composite Perfection", "Final Entry", "Training Complete"], None],
+    ["HELP", ["Composite Perfection", "Final Entry", "Training Complete"], None],
     ["A Fault in the Stars", ["Help"], None],
     ["Hi, I'm EVA", ["A Fault in the Stars"], None],
     ["We Need to Talk", ["Hi, I'm EVA"], None],
@@ -177,3 +175,16 @@ MISSIONS = [
     ["So Long...", ["S-O-S"], None],
     ["...For Now", ["So Long..."], None]
 ]
+
+
+def create_mission_locations(world: AstroneerWorld) -> None:
+    """Creates all the mission locations and adds them to the Missions region"""
+
+    # Grab the missions region
+    missions_region = world.get_region("Missions")
+
+    # Add all the missions to the region
+    # for every mission
+    for mission in MISSIONS:
+        # add it
+        missions_region.add_locations({mission[0]: LOCATION_NAME_TO_ID[mission[0]]}, AstroneerLocation)
