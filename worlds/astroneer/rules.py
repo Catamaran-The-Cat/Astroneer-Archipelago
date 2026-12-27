@@ -2,13 +2,21 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from rule_builder.options import OptionFilter
-from rule_builder.rules import Has, HasAll, Rule
+from rule_builder.rules import CanReachLocation
 
 #from .options import HardMode
 
+from .constants import generate_rules_dictionary
+
+from .missions import add_mission_rules
+
 if TYPE_CHECKING:
     from .world import AstroneerWorld
+    from BaseClasses import Region
+    from rule_builder.rules import Rule
+
+# Generate the rules for use in the code
+rules_dictionary = generate_rules_dictionary()
 
 
 def set_all_rules(world: AstroneerWorld) -> None:
@@ -23,24 +31,17 @@ def set_all_rules(world: AstroneerWorld) -> None:
 
 
 def set_all_entrance_rules(world: AstroneerWorld) -> None:
-    # Get all the entrances
-    # initial entrance definition
-    entrances = [world.get_entrance("Menu to Sylva")]
-
-    # Loop through all the planets to get their entrances
+    # Loop through all the planets to set their entrance rules
     # define the planet names
     planet_names = ["Sylva", "Desolo", "Calidor", "Vesania", "Novus", "Glacio", "Atrox"]
     # for every planet
-    for i in range(len(planet_names)):
-        # for every region
-        for j in range(len(planet_names)):
-            # make sure we're not connecting a region to itself
-            if planet_names[i] != planet_names[j]:
-                # connect the region
-                entrances.append(world.get_entrance(f"{planet_names[i]} to {planet_names[j]}"))
-
-    can_fly_shuttle = Has("Small Shuttle")
-    world.set_rule(entrances[0], can_fly_shuttle)
+    for planet_1 in planet_names:
+        # for every planet again
+        for planet_2 in planet_names:
+            # make sure the planet is not itself
+            if planet_1 != planet_2:
+                # Set the rule to require flight
+                world.set_rule(world.get_entrance(f"{planet_1} to {planet_2}"), rules_dictionary["Flight Access"])
 
     # Now, let's make some rules!
     # First, let's handle the transition from the overworld to the bottom right room,
@@ -85,7 +86,102 @@ def set_all_entrance_rules(world: AstroneerWorld) -> None:
 
 
 def set_all_location_rules(world: AstroneerWorld) -> None:
-    pass
+    # Set the even rules
+    # Get all planet regions
+    sylva = world.get_region("Sylva")
+    desolo = world.get_region("Desolo")
+    calidor = world.get_region("Calidor")
+    vesania = world.get_region("Vesania")
+    novus = world.get_region("Novus")
+    glacio = world.get_region("Glacio")
+    atrox = world.get_region("Atrox")
+
+    starting_planet = sylva
+
+    # Add all the planets into a list for easier iteration
+    planets = [sylva, desolo, calidor, vesania, novus, glacio, atrox]
+    
+    # Define all the resource events and their rules
+    # this is written as [["resource_name", [region_1,...], rule]...]
+    resource_events: list[tuple[str, list[Region], Rule[AstroneerWorld] | None]] = [
+                       # Deposits on all planets (aka natural resources)
+                       ("organic deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox], None),
+                       ("compound deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox], None),
+                       ("resin deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox], None),
+                       ("clay deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox], rules_dictionary["Long Distance Oxygen Access"]),
+                       ("quartz deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox], rules_dictionary["Long Distance Oxygen Access"]),
+                       ("ammonium deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox], rules_dictionary["Long Distance Oxygen Access"]),
+                       ("graphite deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox], rules_dictionary["Long Distance Oxygen Access"]),
+                       ("laterite deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox], rules_dictionary["Long Distance Oxygen Access"]),
+                       ("astronium deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox], rules_dictionary["Long Distance Oxygen Access"]),
+                       # Planet specific deposits
+                       ("sphalerite deposit", [sylva, desolo], rules_dictionary["Long Distance Oxygen Access"]),
+                       ("wolframite deposit", [desolo, calidor], rules_dictionary["Long Distance Oxygen Access"]),
+                       ("malachite deposit", [sylva, calidor], rules_dictionary["Long Distance Oxygen Access"]),
+                       ("lithium deposit", [vesania, novus], rules_dictionary["Long Distance Oxygen Access"]),
+                       ("hematite deposit", [novus, glacio], rules_dictionary["Long Distance Oxygen Access"]),
+                       ("titanite deposit", [vesania, glacio], rules_dictionary["Long Distance Oxygen Access"]),
+                       # Gases (aka atmospheric resources)
+                       ("hydrogen atmosphere", [sylva, calidor, vesania, novus], (rules_dictionary["Atmospheric Condensing Access"] & rules_dictionary["Automatic Power Access"])),
+                       ("argon atmosphere", [vesania, glacio], (rules_dictionary["Atmospheric Condensing Access"] & rules_dictionary["Automatic Power Access"])),
+                       ("methane atmosphere", [novus, atrox], (rules_dictionary["Atmospheric Condensing Access"] & rules_dictionary["Automatic Power Access"])),
+                       ("nitrogen atmosphere", [sylva, vesania, atrox], (rules_dictionary["Atmospheric Condensing Access"] & rules_dictionary["Automatic Power Access"])),
+                       ("sulfur atmosphere", [calidor, atrox], (rules_dictionary["Atmospheric Condensing Access"] & rules_dictionary["Automatic Power Access"])),
+                       ("helium atmosphere", [atrox], (rules_dictionary["Atmospheric Condensing Access"] & rules_dictionary["Automatic Power Access"])),
+                    ]
+
+    # Add the rules to each event
+    # for every resource
+    for resource in resource_events:
+        # for every region in that resource group
+        for region in resource[1]:
+            # check if there is a rule
+            if resource[2] != None:
+                # check if it's an atmosphere rule and on the starting planet
+                if resource[2] == (rules_dictionary["Atmospheric Condensing Access"] & rules_dictionary["Automatic Power Access"]) and region == starting_planet:
+                    # Add a different rule to the event
+                    # get the location
+                    location = world.get_location(f"{region.name.lower()} - {resource[0]}")
+                    # add the rule
+                    world.set_rule(location, rules_dictionary["Atmospheric Condensing Access"])
+                else:
+                    # Add the rule to the event
+                    # get the location
+                    location = world.get_location(f"{region.name.lower()} - {resource[0]}")
+                    # add the rule
+                    world.set_rule(location, resource[2])
+
+    # Add a rule to each gateway chamber
+    # define a dictionary of the planets to how many chambers they have
+    gateway_chamber_count = {
+        sylva: 6,
+        desolo: 2,
+        calidor: 6,
+        vesania: 6,
+        novus: 2,
+        glacio: 6,
+        atrox: 6,
+    }
+
+    # loop through each planet
+    for planet in planets:
+        # for every gateway on that planet
+        for i in range(1, gateway_chamber_count[planet] + 1):
+            # get the gateway
+            gateway = world.get_location(f"{planet.name} Gateway Chamber Activation x{i}")
+            # add the rule
+            world.set_rule(gateway, rules_dictionary[f"{planet.name} Gatway Chamber Activation Access"])
+
+    # Add a rule to each core
+    # loop through each planet
+    for planet in planets:
+        # get the core
+        core = world.get_location(f"{planet.name}'s Core Activation")
+        # add the rule
+        world.set_rule(core, rules_dictionary[f"{planet.name} Core Activation Access"])
+
+    # Add all the mission rules
+    add_mission_rules(world)
 
     # Location rules work no differently from Entrance rules.
     # Most of our locations are chests that can simply be opened by walking up to them.
@@ -149,7 +245,7 @@ def set_completion_condition(world: AstroneerWorld) -> None:
     # Finally, we need to set a completion condition for our world, defining what the player needs to win the game.
     # For this, we can use world.set_completion_rule.
     # You can just set a completion condition directly like any other condition, referencing items the player receives:
-    world.set_completion_rule(Has("Small Shuttle")) # to be changed
+    world.set_completion_rule(CanReachLocation("...For Now"))
 
     # In our case, we went for the Victory event design pattern (see create_events() in locations.py).
     # So lets undo what we just did, and instead set the completion condition to:

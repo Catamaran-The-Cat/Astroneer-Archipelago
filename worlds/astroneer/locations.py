@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from BaseClasses import Location, Region
+from BaseClasses import Region
 
-from . import items, regions, missions
+from . import items, missions
 
 from .constants import AstroneerLocation, LOCATION_NAME_TO_ID
 
@@ -27,42 +27,8 @@ def create_all_locations(world: AstroneerWorld) -> None:
     create_events(world)
 
 
-def create_location_region(world: AstroneerWorld, location_names: list, parent_regions: list = []) -> None:
-    """
-    Creates a region and puts a location into it. This is used for easier logic.
-    @param location_names is a list of strings which are the names of the locations
-    @param parent_regions is a list of strings which are the names of the parent regions
-    """
-
-    # Convert all the location region name strings into Region classes
-    # initital list
-    parent_regions = []
-    # for every location
-    for location in parent_regions:
-        # get the Region class and add it to the list
-        parent_regions.append(world.get_region(location))
-
-    # Create the region
-    # Figure out the region name
-    # initial definition
-    region_name = ""
-    # for every location
-    for location in location_names:
-        region_name += f"{location} - "
-
-    # remove the last -
-    region_name = region_name[:-3]
-
-    # create the region
-    region = regions.create_region(world, region_name, parent_regions=parent_regions)
-
-    # Add the locations to the region
-    region.add_locations(get_location_names_with_ids(location_names))
-
-
 def create_regular_locations(world: AstroneerWorld) -> None:
     # Get our regions
-    menu = world.get_region("Menu")
     sylva = world.get_region("Sylva")
     desolo = world.get_region("Desolo")
     calidor = world.get_region("Calidor")
@@ -70,6 +36,34 @@ def create_regular_locations(world: AstroneerWorld) -> None:
     novus = world.get_region("Novus")
     glacio = world.get_region("Glacio")
     atrox = world.get_region("Atrox")
+
+    # Add all the planets into a list for easier iteration
+    planets = [sylva, desolo, calidor, vesania, novus, glacio, atrox]
+
+    # Add all the gatway chambers to the pool (this will hopefully be made a sanity option in the future)
+    # define a dictionary of the planets to how many chambers they have
+    gateway_chamber_count: dict[Region, int] = {
+        sylva: 6,
+        desolo: 2,
+        calidor: 6,
+        vesania: 6,
+        novus: 2,
+        glacio: 6,
+        atrox: 6,
+    }
+
+    # loop through each planet adding their respective gateway chambers to the pool
+    for planet in planets:
+        # for every gateway on that planet
+        for i in range(1, gateway_chamber_count[planet] + 1):
+            # add the gateway to the pool
+            planet.add_locations(get_location_names_with_ids([f"{planet.name} Gateway Chamber Activation x{i}"]), AstroneerLocation)
+
+    # Add all the cores to the pool
+    # for each planet
+    for planet in planets:
+        # add the core to the pool
+        planet.add_locations(get_location_names_with_ids([f"{planet.name}'s Core Activation"]), AstroneerLocation)
 
     # Add all the missions
     missions.create_mission_locations(world)
@@ -94,7 +88,7 @@ def create_regular_locations(world: AstroneerWorld) -> None:
 
 
 def create_events(world: AstroneerWorld) -> None:
-    """These Events are used mainly for logic."""
+    """These events are used mainly for logic."""
 
     # Get all planet regions
     sylva = world.get_region("Sylva")
@@ -106,32 +100,32 @@ def create_events(world: AstroneerWorld) -> None:
     atrox = world.get_region("Atrox")
 
     # Define all the resource events that should be added.
-    # this is written as [["resource_name" (of type string), [region_1 (of type Region), region_2...]]...]
-    resource_events = [
+    # this is written as [["resource_name", [region_1,...]]...]
+    resource_events: list[tuple[str, list[Region]]] = [
                        # Deposits on all planets (aka natural resources)
-                       ["organic deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
-                       ["compound deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
-                       ["resin deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
-                       ["clay deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
-                       ["quartz deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
-                       ["ammonium", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
-                       ["graphite deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
-                       ["laterite deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
-                       ["astronium deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]],
+                       ("organic deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]),
+                       ("compound deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]),
+                       ("resin deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]),
+                       ("clay deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]),
+                       ("quartz deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]),
+                       ("ammonium deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]),
+                       ("graphite deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]),
+                       ("laterite deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]),
+                       ("astronium deposit", [sylva, desolo, calidor, vesania, novus, glacio, atrox]),
                        # Planet specific deposits
-                       ["sphalerite deposit", [sylva, desolo]],
-                       ["wolframite deposit", [desolo, calidor]],
-                       ["malachite deposit", [sylva, calidor]],
-                       ["lithium deposit", [vesania, novus]],
-                       ["hematite deposit", [novus, glacio]],
-                       ["titanite deposit", [vesania, glacio]],
+                       ("sphalerite deposit", [sylva, desolo]),
+                       ("wolframite deposit", [desolo, calidor]),
+                       ("malachite deposit", [sylva, calidor]),
+                       ("lithium deposit", [vesania, novus]),
+                       ("hematite deposit", [novus, glacio]),
+                       ("titanite deposit", [vesania, glacio]),
                        # Gases (aka atmospheric resources)
-                       ["hydrogen atmosphere", [sylva, calidor, vesania, novus]],
-                       ["argon atmosphere", [vesania, glacio]],
-                       ["methane atmosphere", [novus, atrox]],
-                       ["nitrogen atmosphere", [sylva, vesania, atrox]],
-                       ["sulfur atmosphere", [calidor, atrox]],
-                       ["helium atmosphere", [atrox]]
+                       ("hydrogen atmosphere", [sylva, calidor, vesania, novus]),
+                       ("argon atmosphere", [vesania, glacio]),
+                       ("methane atmosphere", [novus, atrox]),
+                       ("nitrogen atmosphere", [sylva, vesania, atrox]),
+                       ("sulfur atmosphere", [calidor, atrox]),
+                       ("helium atmosphere", [atrox]),
                       ]
 
     # Add all the resource events to the pool

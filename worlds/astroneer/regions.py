@@ -21,7 +21,7 @@ def create_and_connect_regions(world: AstroneerWorld) -> None:
     create_all_regions(world)
 
 
-def create_region(world: AstroneerWorld, region_name: str, parent_regions: list = [], couple_regions: list = []) -> \
+def create_region(world: AstroneerWorld, region_name: str, parent_regions: list[Region] = [], couple_regions: list[Region] = []) -> \
 Region:
     """
     Creates a region

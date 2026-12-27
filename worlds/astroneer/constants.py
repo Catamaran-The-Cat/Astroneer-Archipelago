@@ -1,5 +1,12 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from BaseClasses import Location
-from rule_builder.rules import Has, HasAll, Rule
+from rule_builder.rules import Has, Rule, CanReachLocation, CanReachRegion
+
+if TYPE_CHECKING:
+    from .world import AstroneerWorld
 
 # Set a unique id to avoid conflicts with other worlds (these numbers aren't random, but could be)
 ASTRONEER_ID = int("67" + "97" + "116" + "33" + "32" + "58" + "68")
@@ -11,7 +18,7 @@ class AstroneerLocation(Location):
 # A dictionary that maps each location to an id
 LOCATION_NAME_TO_ID = {
     # xx (location type)
-    # 11 (missions) (it won't let me start with 01 :( )
+    # 11 (missions)
     # MissionTrailhead01-Base
     "Planetfall": 111 + ASTRONEER_ID, # Trailhead01_1.1
     "Astroneering Bas(e)ics": 112 + ASTRONEER_ID, # Trailhead01_1.1.1
@@ -200,64 +207,64 @@ LOCATION_NAME_TO_ID = {
 
     # 12 (gatway chambers)
     # Sylva
-    "Sylva Gateway Chamber Activated x1": 121 + ASTRONEER_ID,
-    "Sylva Gateway Chamber Activated x2": 122 + ASTRONEER_ID,
-    "Sylva Gateway Chamber Activated x3": 123 + ASTRONEER_ID,
-    "Sylva Gateway Chamber Activated x4": 124 + ASTRONEER_ID,
-    "Sylva Gateway Chamber Activated x5": 125 + ASTRONEER_ID,
-    "Sylva Gateway Chamber Activated x6": 126 + ASTRONEER_ID,
+    "Sylva Gateway Chamber Activation x1": 121 + ASTRONEER_ID,
+    "Sylva Gateway Chamber Activation x2": 122 + ASTRONEER_ID,
+    "Sylva Gateway Chamber Activation x3": 123 + ASTRONEER_ID,
+    "Sylva Gateway Chamber Activation x4": 124 + ASTRONEER_ID,
+    "Sylva Gateway Chamber Activation x5": 125 + ASTRONEER_ID,
+    "Sylva Gateway Chamber Activation x6": 126 + ASTRONEER_ID,
     # Desolo
-    "Desolo Gateway Chamber Activated x1": 127 + ASTRONEER_ID,
-    "Desolo Gateway Chamber Activated x2": 128 + ASTRONEER_ID,
+    "Desolo Gateway Chamber Activation x1": 127 + ASTRONEER_ID,
+    "Desolo Gateway Chamber Activation x2": 128 + ASTRONEER_ID,
     # Calidor
-    "Calidor Gateway Chamber Activated x1": 129 + ASTRONEER_ID,
-    "Calidor Gateway Chamber Activated x2": 1210 + ASTRONEER_ID,
-    "Calidor Gateway Chamber Activated x3": 1211 + ASTRONEER_ID,
-    "Calidor Gateway Chamber Activated x4": 1212 + ASTRONEER_ID,
-    "Calidor Gateway Chamber Activated x5": 1213 + ASTRONEER_ID,
-    "Calidor Gateway Chamber Activated x6": 1214 + ASTRONEER_ID,
+    "Calidor Gateway Chamber Activation x1": 129 + ASTRONEER_ID,
+    "Calidor Gateway Chamber Activation x2": 1210 + ASTRONEER_ID,
+    "Calidor Gateway Chamber Activation x3": 1211 + ASTRONEER_ID,
+    "Calidor Gateway Chamber Activation x4": 1212 + ASTRONEER_ID,
+    "Calidor Gateway Chamber Activation x5": 1213 + ASTRONEER_ID,
+    "Calidor Gateway Chamber Activation x6": 1214 + ASTRONEER_ID,
     # Vesania
-    "Vesania Gateway Chamber Activated x1": 1215 + ASTRONEER_ID,
-    "Vesania Gateway Chamber Activated x2": 1216 + ASTRONEER_ID,
-    "Vesania Gateway Chamber Activated x3": 1217 + ASTRONEER_ID,
-    "Vesania Gateway Chamber Activated x4": 1218 + ASTRONEER_ID,
-    "Vesania Gateway Chamber Activated x5": 1219 + ASTRONEER_ID,
-    "Vesania Gateway Chamber Activated x6": 1220 + ASTRONEER_ID,
+    "Vesania Gateway Chamber Activation x1": 1215 + ASTRONEER_ID,
+    "Vesania Gateway Chamber Activation x2": 1216 + ASTRONEER_ID,
+    "Vesania Gateway Chamber Activation x3": 1217 + ASTRONEER_ID,
+    "Vesania Gateway Chamber Activation x4": 1218 + ASTRONEER_ID,
+    "Vesania Gateway Chamber Activation x5": 1219 + ASTRONEER_ID,
+    "Vesania Gateway Chamber Activation x6": 1220 + ASTRONEER_ID,
     # Novus
-    "Novus Gateway Chamber Activated x1": 1221 + ASTRONEER_ID,
-    "Novus Gateway Chamber Activated x2": 1222 + ASTRONEER_ID,
+    "Novus Gateway Chamber Activation x1": 1221 + ASTRONEER_ID,
+    "Novus Gateway Chamber Activation x2": 1222 + ASTRONEER_ID,
     # Glacio
-    "Glacio Gateway Chamber Activated x1": 1223 + ASTRONEER_ID,
-    "Glacio Gateway Chamber Activated x2": 1224 + ASTRONEER_ID,
-    "Glacio Gateway Chamber Activated x3": 1225 + ASTRONEER_ID,
-    "Glacio Gateway Chamber Activated x4": 1226 + ASTRONEER_ID,
-    "Glacio Gateway Chamber Activated x5": 1227 + ASTRONEER_ID,
-    "Glacio Gateway Chamber Activated x6": 1228 + ASTRONEER_ID,
+    "Glacio Gateway Chamber Activation x1": 1223 + ASTRONEER_ID,
+    "Glacio Gateway Chamber Activation x2": 1224 + ASTRONEER_ID,
+    "Glacio Gateway Chamber Activation x3": 1225 + ASTRONEER_ID,
+    "Glacio Gateway Chamber Activation x4": 1226 + ASTRONEER_ID,
+    "Glacio Gateway Chamber Activation x5": 1227 + ASTRONEER_ID,
+    "Glacio Gateway Chamber Activation x6": 1228 + ASTRONEER_ID,
     # Atrox
-    "Atrox Gateway Chamber Activated x1": 1229 + ASTRONEER_ID,
-    "Atrox Gateway Chamber Activated x2": 1230 + ASTRONEER_ID,
-    "Atrox Gateway Chamber Activated x3": 1231 + ASTRONEER_ID,
-    "Atrox Gateway Chamber Activated x4": 1232 + ASTRONEER_ID,
-    "Atrox Gateway Chamber Activated x5": 1233 + ASTRONEER_ID,
-    "Atrox Gateway Chamber Activated x6": 1234 + ASTRONEER_ID,
+    "Atrox Gateway Chamber Activation x1": 1229 + ASTRONEER_ID,
+    "Atrox Gateway Chamber Activation x2": 1230 + ASTRONEER_ID,
+    "Atrox Gateway Chamber Activation x3": 1231 + ASTRONEER_ID,
+    "Atrox Gateway Chamber Activation x4": 1232 + ASTRONEER_ID,
+    "Atrox Gateway Chamber Activation x5": 1233 + ASTRONEER_ID,
+    "Atrox Gateway Chamber Activation x6": 1234 + ASTRONEER_ID,
 
     # 13 (cores aka gateway engines)
-    "Sylva's Core Activated": 131 + ASTRONEER_ID,
-    "Desolo's Core Activated": 132 + ASTRONEER_ID,
-    "Calidor's Core Activated": 133 + ASTRONEER_ID,
-    "Vesania's Core Activated": 134 + ASTRONEER_ID,
-    "Novus's Core Activated": 135 + ASTRONEER_ID,
-    "Glacio's Core Activated": 136 + ASTRONEER_ID,
-    "Atrox's Core Activated": 137 + ASTRONEER_ID,
+    "Sylva's Core Activation": 131 + ASTRONEER_ID,
+    "Desolo's Core Activation": 132 + ASTRONEER_ID,
+    "Calidor's Core Activation": 133 + ASTRONEER_ID,
+    "Vesania's Core Activation": 134 + ASTRONEER_ID,
+    "Novus's Core Activation": 135 + ASTRONEER_ID,
+    "Glacio's Core Activation": 136 + ASTRONEER_ID,
+    "Atrox's Core Activation": 137 + ASTRONEER_ID,
 }
 
 # A dictionary that maps each item to an id
 ITEM_NAME_TO_ID = {
     # xx (item type)
-    # 11 (Filler) (we start at 11 because 01 is just 1)
+    # 11 (Filler)
     "Compound": 121 + ASTRONEER_ID,
 
-    # 12 (traps)
+    # 12 (traps) (reserved currently)
 
     # 13 (research catalog items)
     # Tier 1
@@ -426,70 +433,301 @@ ITEM_NAME_TO_ID = {
     "Rail Station": 13137 + ASTRONEER_ID,
 }
 
-def generate_rules_dictionary() -> None:
+
+def generate_rules_dictionary() -> dict[str, Rule[AstroneerWorld]]:
     """Generates the dictionary that contains all the base rules"""
 
     # Define all the rules
-    # base surface resources
+    # Raw resources
     has_organic_access: Rule = Has("organic deposit")
     has_compound_access: Rule = Has("compound deposit")
     has_resin_access: Rule = Has("resin deposit")
+    has_clay_access: Rule = Has("clay deposit")
+    has_quartz_access: Rule = Has("quartz deposit")
+    has_ammonium_access: Rule = Has("ammonium deposit")
+    has_graphite_access: Rule = Has("graphite deposit")
+    has_laterite_access: Rule = Has("laterite deposit")
+    has_astronium_access: Rule = Has("astronium deposit")
+    has_sphalerite_access: Rule = Has("sphalerite deposit")
+    has_wolframite_access: Rule = Has("wolframite deposit")
+    has_malachite_access: Rule = Has("malachite deposit")
+    has_lithium_access: Rule = Has("lithium deposit")
+    has_hematite_access: Rule = Has("hematite deposit")
+    has_titanite_access: Rule = Has("titanite deposit")
 
-    # tier 2 access
-    has_small_printer_access: Rule = Has("Small Printer") and has_compound_access
+    # Gases
+    has_hydrogen_access: Rule = Has("hydrogen atmosphere")
+    has_argon_access: Rule = Has("argon atmosphere")
+    has_methane_access: Rule = Has("methane atmosphere")
+    has_nitrogen_access: Rule = Has("nitrogen atmosphere")
+    has_sulfer_access: Rule = Has("sulfur atmosphere")
+    has_helium_access: Rule = Has("helium atmosphere")
+
+    # Tier 2
+    has_small_printer_access: Rule = Has("Small Printer") & has_compound_access
     has_tier_2_print_access: Rule = has_small_printer_access
-    has_medium_platform_a_access: Rule = Has("Medium Platform A") and has_resin_access and has_tier_2_print_access
+    has_medium_platform_a_access: Rule = Has("Medium Platform A") & has_resin_access & has_tier_2_print_access
     has_tier_2_use_access: Rule = has_medium_platform_a_access
 
-    # tier 3 access
-    has_medium_printer_access: Rule = Has("Medium Printer") and has_compound_access and has_tier_2_print_access
-    has_tier_3_print_access: Rule = has_medium_printer_access and has_tier_2_use_access
-    has_large_platform_a_access: Rule = Has("Large Plaftform A") and has_resin_access and has_tier_3_print_access
+    # Tier 3
+    has_medium_printer_access: Rule = Has("Medium Printer") & has_compound_access & has_tier_2_print_access
+    has_tier_3_print_access: Rule = has_medium_printer_access & has_tier_2_use_access
+    has_large_platform_a_access: Rule = Has("Large Platform A") & has_resin_access & has_tier_3_print_access
     has_tier_3_use_access: Rule = has_large_platform_a_access
 
-    # research access
-    has_resaearch_chamber_access: Rule = Has("Research Chamber") and has_compound_access and has_resin_access and has_tier_3_print_access
-    has_research_access: Rule = has_resaearch_chamber_access and has_tier_3_use_access
+    # Sesearch
+    has_research_chamber_access: Rule = Has("Research Chamber") & has_compound_access & has_resin_access & has_tier_3_print_access
+    has_research_access: Rule = has_research_chamber_access & has_tier_3_use_access
 
-    # long distance oxygen access
-    has_tether_access: Rule = Has("Tethers") and has_compound_access
-    has_oxygen_filters_access: Rule = Has("Oxygen Filters") and has_resin_access
-    has_long_distance_oxygen_access: Rule = has_tether_access or has_oxygen_filters_access
+    # Smelting
+    has_smelting_furnace_access: Rule = Has("Smelting Furnace") & has_compound_access & has_resin_access & has_tier_3_print_access & has_research_access
+    has_smelting_access: Rule = has_smelting_furnace_access & has_tier_3_use_access
 
-    # the rest of the raw resources
-    has_clay_access: Rule = Has("clay deposit") and has_long_distance_oxygen_access
-    has_quartz_access: Rule = Has("quartz deposit") and has_long_distance_oxygen_access
-    has_ammonium_access: Rule = Has("ammonium deposit") and has_long_distance_oxygen_access
-    has_graphite_access: Rule = Has("graphite deposit") and has_long_distance_oxygen_access
-    has_laterite_access: Rule = Has("laterite deposit") and has_long_distance_oxygen_access
-    has_astronium_access: Rule = Has("astronium deposit") and has_long_distance_oxygen_access
-    has_sphalerite_access: Rule = Has("sphalerite deposit") and has_long_distance_oxygen_access
-    has_wolframite_access: Rule = Has("wolframite deposit") and has_long_distance_oxygen_access
-    has_malachite_access: Rule = Has("malachite deposit") and has_long_distance_oxygen_access
-    has_lithium_access: Rule = Has("lithium deposit") and has_long_distance_oxygen_access
-    has_hematite_access: Rule = Has("hematite deposit") and has_long_distance_oxygen_access
-    has_titanite_access: Rule = Has("titanite deposit") and has_long_distance_oxygen_access
+    # Smelting resources
+    has_carbon_access: Rule = has_organic_access & has_smelting_access
+    has_ceramic_access: Rule = has_clay_access & has_smelting_access
+    has_glass_access: Rule = has_quartz_access & has_smelting_access
+    has_aluminum_access: Rule = has_laterite_access & has_smelting_access
+    has_zinc_access: Rule = has_sphalerite_access & has_smelting_access
+    has_tungsten_access: Rule = has_wolframite_access & has_smelting_access
+    has_copper_access: Rule = has_malachite_access & has_smelting_access
+    has_iron_access: Rule = has_hematite_access & has_smelting_access
+    has_titanium_access: Rule = has_titanite_access & has_smelting_access
 
-    # smelting
-    has_smelting_furnace_access: Rule = Has("Smelting Furnace") and has_tier_3_print_access and has_research_access
-    has_smelting_access: Rule = has_smelting_furnace_access and has_tier_3_use_access
+    # Chemistry
+    has_chemistry_lab_access: Rule = Has("Chemistry Lab") & has_tier_3_print_access & has_research_access
+    has_chemistry_access: Rule = has_chemistry_lab_access & has_tier_3_use_access
 
-    # smelting resources
-    has_carbon_access: Rule = has_organic_access and has_smelting_access
-    has_ceramic_access: Rule = has_clay_access and has_smelting_access
-    has_glass_access: Rule = has_quartz_access and has_smelting_access
-    has_aluminum_access: Rule = has_laterite_access and has_smelting_access
-    has_zinc_access: Rule = has_sphalerite_access and has_smelting_access
-    has_tungsten_access: Rule = has_wolframite_access and has_smelting_access
-    has_copper_access: Rule = has_malachite_access and has_smelting_access
-    has_iron_access: Rule = has_hematite_access and has_smelting_access
-    has_titanium_access: Rule = has_titanite_access and has_smelting_access
+    # Long distance oxygen
+    has_tether_access: Rule = Has("Tethers") & has_compound_access
+    has_oxygen_filters_access: Rule = Has("Oxygen Filters") & has_resin_access
+    has_long_distance_oxygen_access: Rule = has_tether_access | has_oxygen_filters_access
+
+    # Exo chip
+    has_explosive_powder_access: Rule = has_carbon_access & Has("sulfur atmosphere") & has_chemistry_access
+    has_dynamite_access: Rule = Has("Dynamite") & has_research_access & has_explosive_powder_access
+    has_exo_chip_access: Rule = has_dynamite_access & has_long_distance_oxygen_access
+
+    # Tier 4
+    has_large_printer_access: Rule = Has("Large Printer") & has_compound_access & has_tier_3_print_access
+    has_tier_4_print_access: Rule = has_large_printer_access & has_tier_3_use_access
+    has_extra_large_platform_a_access: Rule = Has("Extra Large Platform A") & has_iron_access & has_ceramic_access & has_tier_4_print_access & has_research_access
+    has_extra_large_platform_c_access: Rule = Has("Extra Large Platform C") & has_resin_access & has_iron_access & has_tier_4_print_access & has_research_access
+    has_tier_4_use_access: Rule = has_extra_large_platform_a_access | has_extra_large_platform_c_access
+
+    # Scrap
+    has_medium_shredder_access: Rule = Has("Medium Shredder") & has_iron_access & has_tier_2_print_access & (has_research_access | CanReachLocation("Relocation Package"))
+    has_tungsten_carbide_access: Rule = has_chemistry_access & has_tungsten_access & has_carbon_access
+    has_large_shredder_access: Rule = Has("Large Shredder") & has_tier_3_print_access & has_research_access & has_tungsten_carbide_access & has_iron_access & has_exo_chip_access
+    has_steel_access: Rule = has_chemistry_access & has_iron_access & has_carbon_access & has_argon_access
+    has_extra_large_shredder_access: Rule = Has("Extra Large Shredder") & has_tungsten_carbide_access & has_steel_access & has_exo_chip_access & has_tier_4_print_access & has_research_access
+    has_shredding_access: Rule = (has_medium_shredder_access & has_tier_2_use_access) | (has_large_shredder_access & has_tier_3_use_access) | (has_extra_large_shredder_access & has_tier_4_use_access)
+    has_scrap_access: Rule = has_shredding_access
+
+    # Trading
+    has_trade_platform_access: Rule = Has("Trade Platform") & has_tier_3_print_access & has_exo_chip_access & (has_research_access | CanReachLocation("Site-ings"))
+    has_scrap_trading_access: Rule = has_trade_platform_access & has_tier_3_use_access & has_scrap_access
+    has_astronium_trading_access: Rule = has_trade_platform_access & has_tier_3_use_access & has_astronium_access
+
+    # Smelting revision
+    has_portable_smelting_furnace_access: Rule = has_astronium_trading_access
+    has_smelting_access: Rule = has_smelting_access | has_portable_smelting_furnace_access
+
+    # Resources revisions
+    has_organic_access: Rule = has_organic_access | has_scrap_trading_access
+    has_compound_access: Rule = has_compound_access | has_scrap_trading_access
+    has_resin_access: Rule = has_resin_access | has_scrap_trading_access
+    has_clay_access: Rule = has_clay_access | has_scrap_trading_access
+    has_quartz_access: Rule = has_quartz_access | has_scrap_trading_access
+    has_ammonium_access: Rule = has_ammonium_access | has_scrap_trading_access
+    has_graphite_access: Rule = has_graphite_access | has_scrap_trading_access
+    has_laterite_access: Rule = has_laterite_access | has_scrap_trading_access
+    has_sphalerite_access: Rule = has_sphalerite_access | has_scrap_trading_access
+    has_wolframite_access: Rule = has_wolframite_access | has_scrap_trading_access
+    has_malachite_access: Rule = has_malachite_access | has_scrap_trading_access
+    has_lithium_access: Rule = has_lithium_access | has_scrap_trading_access
+    has_hematite_access: Rule = has_hematite_access | has_scrap_trading_access
+    has_titanite_access: Rule = has_titanite_access | has_scrap_trading_access
+
+    has_carbon_access: Rule = has_organic_access & has_smelting_access
+    has_ceramic_access: Rule = has_clay_access & has_smelting_access
+    has_glass_access: Rule = has_quartz_access & has_smelting_access
+    has_aluminum_access: Rule = has_laterite_access & has_smelting_access
+    has_zinc_access: Rule = has_sphalerite_access & has_smelting_access
+    has_tungsten_access: Rule = has_wolframite_access & has_smelting_access
+    has_copper_access: Rule = has_malachite_access & has_smelting_access
+    has_iron_access: Rule = has_hematite_access & has_smelting_access
+    has_titanium_access: Rule = has_titanite_access & has_smelting_access
+
+    has_exo_chip_access: Rule = has_exo_chip_access | has_astronium_trading_access
+
+    has_tapper_access: Rule = Has("Tapper") & has_aluminum_access & has_research_access
+    has_organic_access: Rule = has_organic_access | has_tapper_access
+
+    # Chemistry
+    has_rubber_access: Rule = has_organic_access & has_resin_access & has_chemistry_access
+    has_plastic_access: Rule = has_carbon_access & has_compound_access & has_chemistry_access
+    has_aluminum_alloy_access: Rule = has_aluminum_access & has_copper_access & has_chemistry_access
+    has_tungsten_carbide_access: Rule = has_tungsten_access & has_carbon_access & has_chemistry_access
+    has_hydrazine_access: Rule = (has_ammonium_access & has_hydrogen_access & has_chemistry_access) | has_astronium_trading_access
+    has_graphene_access: Rule = has_graphite_access & has_hydrazine_access & has_chemistry_access
+    has_diamond_access: Rule = has_graphene_access & has_chemistry_access
+    has_silicone_access: Rule = has_resin_access & has_quartz_access & has_methane_access & has_chemistry_access
+    has_explosive_powder_access: Rule = has_carbon_access & has_sulfer_access & has_chemistry_access
+    has_steel_access: Rule = has_iron_access & has_carbon_access & has_argon_access & has_chemistry_access
+    has_titanium_alloy_access: Rule = has_titanium_access & has_graphene_access & has_nitrogen_access & has_chemistry_access
+    has_nanocarbon_alloy_access: Rule = has_titanium_alloy_access & has_steel_access & has_helium_access & has_chemistry_access
+
+    # Tier 4 revision
+    has_large_printer_access: Rule = Has("Large Printer") & has_compound_access & has_tier_3_print_access
+    has_tier_4_print_access: Rule = has_large_printer_access & has_tier_3_use_access
+    has_extra_large_platform_a_access: Rule = Has("Extra Large Platform A") & has_iron_access & has_ceramic_access & has_tier_4_print_access & has_research_access
+    has_extra_large_platform_c_access: Rule = Has("Extra Large Platform C") & has_resin_access & has_iron_access & has_tier_4_print_access & has_research_access
+    has_tier_4_use_access: Rule = has_extra_large_platform_a_access | has_extra_large_platform_c_access
+
+    # Scrap revision
+    has_medium_shredder_access: Rule = Has("Medium Shredder") & has_iron_access & has_tier_2_print_access & (has_research_access | CanReachLocation("Relocation Package"))
+    has_large_shredder_access: Rule = Has("Large Shredder") & has_tier_3_print_access & has_research_access & has_tungsten_carbide_access & has_iron_access & has_exo_chip_access
+    has_extra_large_shredder_access: Rule = Has("Extra Large Shredder") & has_tungsten_carbide_access & has_steel_access & has_exo_chip_access & has_tier_4_print_access & has_research_access
+    has_scrap_access: Rule = (has_medium_shredder_access & has_tier_2_use_access) | (has_large_shredder_access & has_tier_3_use_access) | (has_extra_large_shredder_access & has_tier_4_use_access)
+
+    # Long distance oxygen revision
+    has_tether_access: Rule = Has("Tethers") & has_compound_access
+    has_oxygen_filters_access: Rule = Has("Oxygen Filters") & has_resin_access
+    has_long_distance_oxygen_access: Rule = has_tether_access | has_oxygen_filters_access
+
+    # Auto arm use
+    has_auto_arm_access: Rule = Has("Auto Arm") & has_aluminum_access & has_graphite_access & has_tier_2_print_access & has_research_access
+    has_auto_arm_use_access: Rule = has_auto_arm_access & has_tier_2_use_access
+
+    # Flight
+    has_small_shuttle_access: Rule = Has("Small Shuttle") & has_aluminum_access & has_tier_4_print_access & has_research_access
+    has_medium_shuttle_access: Rule = Has("Medium Shuttle") & has_aluminum_alloy_access & has_ceramic_access & has_tier_4_print_access & has_research_access
+    has_large_shuttle_access: Rule = Has("Large Shuttle") & has_titanium_alloy_access & has_ceramic_access & has_exo_chip_access & has_tier_4_print_access & has_research_access
+    has_solid_fuel_thruster_access: Rule = Has("Solid-Fuel Thruster") & has_aluminum_access & has_ammonium_access & has_tier_2_print_access & has_research_access
+    has_hydrazine_thruster_access: Rule = Has("Hydrazine Thruster") & has_exo_chip_access & has_steel_access & has_tier_2_print_access & (has_research_access | CanReachLocation("Fuel for Thought"))
+    has_flight_access: Rule = (has_small_shuttle_access | has_medium_shuttle_access | has_large_shuttle_access) & (has_solid_fuel_thruster_access | (has_hydrazine_thruster_access & has_hydrazine_access))
+
+    # Atmospheric condensing
+    has_atmospheric_condenser_access: Rule = Has("Atmospheric Condenser") & has_plastic_access & has_glass_access & has_iron_access & has_tier_3_print_access & has_research_access
+    has_atmospheric_condensing_access: Rule = has_atmospheric_condenser_access & has_tier_3_use_access
+
+    # Automatic power (automatic means that no player is needed)
+    has_small_generator_access: Rule = Has("Small Generator") & has_compound_access
+    has_medium_generator_access: Rule = Has("Medium Generator") & has_aluminum_access & has_tungsten_access & has_tier_2_print_access & (has_research_access | CanReachLocation("Talking Tungsten"))
+    has_automatic_generator_use_access: Rule = (has_small_generator_access | (has_medium_generator_access & has_tier_2_use_access & has_smelting_access)) & has_auto_arm_use_access & has_tapper_access
+    has_small_solar_access: Rule = Has("Small Solar") & has_copper_access & has_research_access
+    has_small_wind_turbine_access: Rule = Has("Small Wind Turbine") & has_ceramic_access & has_research_access
+    has_medium_solar_panel_access: Rule = Has("Medium Solar Panel") & has_copper_access & has_glass_access & has_tier_2_print_access & has_research_access
+    has_medium_wind_turbine_access: Rule = Has("Medium Wind Turbine") & has_aluminum_access & has_ceramic_access & has_tier_2_print_access & has_research_access
+    has_rtg_access: Rule = Has("RTG") & has_nanocarbon_alloy_access & has_lithium_access & has_tier_2_print_access & has_research_access
+    has_large_solar_panel_access: Rule = Has("Large Solar Panel") & has_aluminum_alloy_access & has_glass_access & has_copper_access & has_tier_3_print_access & has_research_access
+    has_large_wind_turbine_access: Rule = Has("Large Wind Turbine") & has_aluminum_alloy_access & has_glass_access & has_ceramic_access & has_tier_3_print_access & has_research_access
+    has_solar_array_access: Rule = Has("Solar Array") & has_copper_access & has_glass_access & has_graphene_access & has_aluminum_alloy_access & has_tier_4_print_access & has_research_access
+    has_xl_wind_turbine_access: Rule = Has("XL Wind Turbine") & has_iron_access & has_ceramic_access & has_graphene_access & has_aluminum_alloy_access & has_tier_4_print_access & has_research_access
+    has_automatic_power_access: Rule = has_automatic_generator_use_access | has_small_solar_access | has_small_wind_turbine_access | (has_medium_solar_panel_access & has_tier_2_use_access) | (has_medium_wind_turbine_access & has_tier_2_use_access) | (has_rtg_access & has_tier_2_use_access) | (has_large_solar_panel_access & has_tier_3_use_access) | (has_large_wind_turbine_access & has_tier_3_use_access) | has_solar_array_access | has_xl_wind_turbine_access
+
+    # Transportation
+    has_rover_seat_access: Rule = Has("Rover Seat") & has_compound_access & has_tier_2_print_access
+    has_tractor_access: Rule = Has("Tractor") & has_aluminum_access & has_tier_2_print_access & has_research_access
+    has_trailer_access: Rule = Has("Trailer") & has_compound_access & has_aluminum_access & has_tier_2_print_access & (has_research_access | CanReachLocation("Movin' & Haulin'"))
+    has_large_rover_seat_access: Rule = Has("Large Rover Seat") & has_plastic_access & has_compound_access & has_research_access
+    has_medium_rover_access: Rule = Has("Medium Rover") & has_plastic_access & has_rubber_access & has_research_access
+    has_large_rover_access: Rule = Has("Large Rover") & has_aluminum_access & has_rubber_access & has_exo_chip_access & has_tier_4_print_access & has_research_access
+
+    # Drill mods
+    has_drill_mod_1_access: Rule = Has("Drill Mod 1") & has_ceramic_access & has_research_access
+    has_drill_mod_2_access: Rule = Has("Drill Mod 2") & has_tungsten_carbide_access & has_research_access
+    has_drill_mod_3_access: Rule = Has("Drill Mod 3") & has_diamond_access & has_research_access
+    has_drill_mod_access: Rule = has_drill_mod_1_access | has_drill_mod_2_access | has_drill_mod_3_access
+
+    # Sylva gateway chamber activation (can reasonably activate the gateway chambers on sylva)
+    has_sylva_gateway_portable_power_access: Rule = (has_small_solar_access | (has_small_generator_access & has_organic_access)) & has_long_distance_oxygen_access
+    has_sylva_gateway_transportable_tractor_power_access: Rule = has_tractor_access & ((has_medium_generator_access & has_carbon_access) | has_medium_solar_panel_access | has_rtg_access)
+    has_sylva_gateway_transportable_big_rover_power_access: Rule = ((has_medium_rover_access & (has_tractor_access | has_rover_seat_access)) | (has_large_rover_access & (has_tractor_access | has_rover_seat_access | has_large_rover_seat_access))) & ((has_medium_generator_access & has_carbon_access) | has_medium_solar_panel_access | has_rtg_access | has_large_solar_panel_access)
+    has_sylva_gateway_transportable_power_access: Rule = has_sylva_gateway_transportable_tractor_power_access | has_sylva_gateway_transportable_big_rover_power_access
+    has_sylva_gateway_chamber_activation_access = has_sylva_gateway_portable_power_access | has_sylva_gateway_transportable_power_access
+
+    # Desolo gateway chamber activation
+    has_desolo_gateway_portable_power_access: Rule = (has_small_solar_access | (has_small_generator_access & has_organic_access)) & has_long_distance_oxygen_access
+    has_desolo_gateway_transportable_tractor_power_access: Rule = has_tractor_access & ((has_medium_generator_access & has_carbon_access) | has_medium_solar_panel_access | has_rtg_access)
+    has_desolo_gateway_transportable_big_rover_power_access: Rule = ((has_medium_rover_access & (has_tractor_access | has_rover_seat_access)) | (has_large_rover_access & (has_tractor_access | has_rover_seat_access | has_large_rover_seat_access))) & ((has_medium_generator_access & has_carbon_access) | has_medium_solar_panel_access | has_rtg_access | has_large_solar_panel_access)
+    has_desolo_gateway_transportable_power_access: Rule = has_desolo_gateway_transportable_tractor_power_access | has_desolo_gateway_transportable_big_rover_power_access
+    has_desolo_gateway_chamber_activation_access = has_desolo_gateway_portable_power_access | has_desolo_gateway_transportable_power_access
+
+    # Calidor gateway chamber activation
+    has_calidor_gateway_portable_power_access: Rule = (has_small_solar_access | (has_small_generator_access & has_organic_access)) & has_long_distance_oxygen_access
+    has_calidor_gateway_transportable_tractor_power_access: Rule = has_tractor_access & ((has_medium_generator_access & has_carbon_access) | has_medium_solar_panel_access)
+    has_calidor_gateway_transportable_trailer_power_access: Rule = (has_trailer_access & has_tractor_access) & has_rtg_access
+    has_calidor_gateway_transportable_big_rover_power_access: Rule = ((has_medium_rover_access & (has_tractor_access | has_rover_seat_access)) | (has_large_rover_access & (has_tractor_access | has_rover_seat_access | has_large_rover_seat_access))) & ((has_medium_generator_access & has_carbon_access) | has_medium_solar_panel_access | has_rtg_access | has_large_solar_panel_access)
+    has_calidor_gateway_transportable_power_access: Rule = has_calidor_gateway_transportable_tractor_power_access | has_calidor_gateway_transportable_big_rover_power_access | has_calidor_gateway_transportable_trailer_power_access
+    has_calidor_gateway_chamber_activation_access = has_calidor_gateway_portable_power_access | has_calidor_gateway_transportable_power_access
+
+    # Vesania gateway chamber activation
+    has_vesania_gateway_portable_power_access: Rule = ((has_small_generator_access & has_organic_access)) & has_long_distance_oxygen_access
+    has_vesania_gateway_transportable_tractor_power_access: Rule = has_tractor_access & (has_medium_generator_access & has_carbon_access)
+    has_vesania_gateway_transportable_trailer_power_access: Rule = (has_trailer_access & has_tractor_access) & has_rtg_access
+    has_vesania_gateway_transportable_big_rover_power_access: Rule = ((has_medium_rover_access & (has_tractor_access | has_rover_seat_access)) | (has_large_rover_access & (has_tractor_access | has_rover_seat_access | has_large_rover_seat_access))) & ((has_medium_generator_access & has_carbon_access) | has_medium_solar_panel_access | has_rtg_access | has_large_solar_panel_access)
+    has_vesania_gateway_transportable_power_access: Rule = has_vesania_gateway_transportable_tractor_power_access | has_vesania_gateway_transportable_big_rover_power_access | has_vesania_gateway_transportable_trailer_power_access
+    has_vesania_gateway_chamber_activation_access = has_vesania_gateway_portable_power_access | has_vesania_gateway_transportable_power_access
+
+    # Novus gateway chamber activation
+    has_novus_gateway_transportable_trailer_power_access: Rule = (has_trailer_access & has_tractor_access) & (has_medium_solar_panel_access | (has_medium_generator_access & has_carbon_access))
+    has_novus_gateway_transportable_big_rover_power_access: Rule = ((has_medium_rover_access & (has_tractor_access | has_rover_seat_access)) | (has_large_rover_access & (has_tractor_access | has_rover_seat_access | has_large_rover_seat_access))) & ((has_medium_generator_access & has_carbon_access) | has_medium_solar_panel_access | has_rtg_access | has_large_solar_panel_access)
+    has_novus_gateway_transportable_power_access: Rule = has_novus_gateway_transportable_big_rover_power_access | has_novus_gateway_transportable_trailer_power_access
+    has_novus_gateway_chamber_activation_access = has_novus_gateway_transportable_power_access
+
+    # Glacio gateway chamber activation
+    has_glacio_gateway_transportable_trailer_power_access: Rule = (has_trailer_access & has_tractor_access) & (has_medium_generator_access & has_carbon_access)
+    has_glacio_gateway_transportable_big_rover_power_access: Rule = ((has_medium_rover_access & (has_tractor_access | has_rover_seat_access)) | (has_large_rover_access & (has_tractor_access | has_rover_seat_access | has_large_rover_seat_access))) & ((has_medium_generator_access & has_carbon_access) | has_rtg_access)
+    has_glacio_gateway_transportable_power_access: Rule = has_glacio_gateway_transportable_big_rover_power_access | has_glacio_gateway_transportable_trailer_power_access
+    has_glacio_gateway_chamber_activation_access = has_glacio_gateway_transportable_power_access
+
+    # Atrox gateway chamber activation
+    has_atrox_gateway_transportable_trailer_power_access: Rule = (has_trailer_access & has_tractor_access) & (has_medium_generator_access & has_carbon_access)
+    has_atrox_gateway_transportable_big_rover_power_access: Rule = ((has_medium_rover_access & (has_tractor_access | has_rover_seat_access)) | (has_large_rover_access & (has_tractor_access | has_rover_seat_access | has_large_rover_seat_access))) & ((has_medium_generator_access & has_carbon_access) | has_rtg_access)
+    has_atrox_gateway_transportable_power_access: Rule = has_atrox_gateway_transportable_big_rover_power_access | has_atrox_gateway_transportable_trailer_power_access
+    has_atrox_gateway_chamber_activation_access = has_atrox_gateway_transportable_power_access
+
+    # Gateway chamber activation
+    has_any_gateway_chamber_activation_access: Rule = (CanReachRegion("Sylva") & has_sylva_gateway_chamber_activation_access) | (CanReachRegion("Desolo") & has_desolo_gateway_chamber_activation_access) | (CanReachRegion("Calidor") & has_calidor_gateway_chamber_activation_access) | (CanReachRegion("Vesania") & has_vesania_gateway_chamber_activation_access) | (CanReachRegion("Novus") & has_novus_gateway_chamber_activation_access) | (CanReachRegion("Glacio") & has_glacio_gateway_chamber_activation_access) | (CanReachRegion("Atrox") & has_atrox_gateway_chamber_activation_access)
+
+    # Core activation
+    has_sylva_core_activation_access: Rule = has_drill_mod_access & has_sylva_gateway_chamber_activation_access & has_quartz_access
+    has_desolo_core_activation_access: Rule = has_drill_mod_access & has_desolo_gateway_chamber_activation_access & has_zinc_access
+    has_calidor_core_activation_access: Rule = has_drill_mod_access & has_calidor_gateway_chamber_activation_access & has_explosive_powder_access
+    has_vesania_core_activation_access: Rule = has_drill_mod_access & has_vesania_gateway_chamber_activation_access & has_graphene_access
+    has_novus_core_activation_access: Rule = has_drill_mod_access & has_novus_gateway_chamber_activation_access & has_silicone_access
+    has_glacio_core_activation_access: Rule = has_drill_mod_access & has_glacio_gateway_chamber_activation_access & has_diamond_access
+    has_atrox_core_activation_access: Rule = has_drill_mod_access & has_atrox_gateway_chamber_activation_access & has_hydrogen_access
+    has_any_core_activation_access: Rule = has_sylva_core_activation_access | has_desolo_core_activation_access | has_calidor_core_activation_access | has_vesania_core_activation_access | has_novus_core_activation_access | has_glacio_core_activation_access | has_atrox_core_activation_access
+    has_all_core_activation_access: Rule = has_sylva_core_activation_access & has_desolo_core_activation_access & has_calidor_core_activation_access & has_vesania_core_activation_access & has_novus_core_activation_access & has_glacio_core_activation_access & has_atrox_core_activation_access
+
+    # Extraction
+    has_auto_extractor_access: Rule = Has("Auto Extractor") & has_exo_chip_access & has_rubber_access & has_tungsten_carbide_access & has_steel_access & has_tier_4_print_access & has_research_access
+    has_extraction_access: Rule = has_auto_extractor_access & has_automatic_power_access
+
+    # Planet access stuff
+    has_all_planets_access: Rule = CanReachRegion("Sylva") & CanReachRegion("Desolo") & CanReachRegion("Calidor") & CanReachRegion("Vesania") & CanReachRegion("Novus") & CanReachRegion("Glacio") & CanReachRegion("Atrox")
+
+    # Other printables
+    has_boost_mod_access: Rule = Has("Boost Mod") & has_zinc_access & has_research_access
+    has_small_battery_access: Rule = Has("Small Battery") & has_zinc_access & has_research_access
+    has_medium_battery_access: Rule = Has("Medium Battery") & has_zinc_access & has_research_access & has_tier_2_print_access
+    has_packager_access: Rule = Has("Packager") & has_graphite_access & has_research_access
+    has_medium_resource_canister_access: Rule = Has("Medium Resource Canister") & has_plastic_access & has_glass_access & has_research_access & has_tier_2_print_access
+    has_probe_scanner_access: Rule = Has("Probe Scanner") & has_steel_access & has_research_access
+    has_small_canister_access: Rule = Has("Small Canister") & has_resin_access
+    has_small_trumpet_horn_access: Rule = Has("Small Trumpet Horn") & has_resin_access & (has_research_access | CanReachLocation("G. sylva: Terrarium"))
+    has_rail_post_bundle_access: Rule = Has("Rail Post Bundle") & has_resin_access & has_aluminum_access & has_tier_2_print_access & (has_research_access | CanReachLocation("Back On Track"))
+    has_rail_engine_access: Rule = Has("Rail Engine") & has_resin_access & has_aluminum_access & has_copper_access & has_tier_3_print_access & (has_research_access | CanReachLocation("Back On Track"))
 
     # Make the dictionary
     return {
-        # resources (has unlimited access to the resource)
-        "Organic Access": has_resin_access,
+        # Resources (has unlimited access to the resource)
+        "Organic Access": has_organic_access,
         "Compound Access": has_compound_access,
+        "Resin Access": has_resin_access,
         "Clay Access": has_clay_access,
         "Quartz Access": has_quartz_access,
         "Ammonium Access": has_ammonium_access,
@@ -511,12 +749,79 @@ def generate_rules_dictionary() -> None:
         "Copper Access": has_copper_access,
         "Iron Access": has_iron_access,
         "Titanium Access": has_titanium_access,
-        # tier use access (can use things on said tier)
+        "Hydrogen Access": has_hydrogen_access,
+        "Argon Access": has_argon_access,
+        "Methane Access": has_methane_access,
+        "Nitrogen Access": has_nitrogen_access,
+        "Sulfer Access": has_sulfer_access,
+        "Helium Access": has_helium_access,
+        "Rubber Access": has_rubber_access,
+        "Plastic Access": has_plastic_access,
+        "Aluminum Alloy Access": has_aluminum_alloy_access,
+        "Tungsten Carbide Access": has_tungsten_carbide_access,
+        "Hydrazine Access": has_hydrazine_access,
+        "Graphene Access": has_graphene_access,
+        "Diamond Access": has_diamond_access,
+        "Silicone Access": has_silicone_access,
+        "Explosive Powder Access": has_explosive_powder_access,
+        "Steel Access": has_steel_access,
+        "Titanium Alloy Access": has_titanium_alloy_access,
+        "Nanocarbon Alloy Access": has_nanocarbon_alloy_access,
+        "EXO Chip Access": has_exo_chip_access,
+        "Scrap Access": has_scrap_access,
+        # Tier use access (can use things on said tier)
         "Tier 2 Access": has_tier_2_use_access,
         "Tier 3 Access": has_tier_3_use_access,
-        # miscellaneous
+        "Tier 4 Access": has_tier_4_use_access,
+        # Miscellaneous
         "Research Access": has_research_access, # has the ability to research things in the catalog
         "Long Distance Oxygen Access": has_long_distance_oxygen_access, # the ability to have oxygen far away from your base
         "Smelting Access": has_smelting_access, # has the ability to smelt resources
-        # printable items (has the ability to print the item)
+        "Chemistry Access": has_chemistry_access, # has the ability to use the chemical lab
+        "Flight Access": has_flight_access, # has the ability to fly to other planets
+        "Atmospheric Condensing Access": has_atmospheric_condensing_access, # has access to use the atmospheric condenser
+        "Automatic Power Access": has_automatic_power_access, # has access to power without the need for a human outside of setup
+        "Drill Mod Access": has_drill_mod_access, # has the ability to print and use one of the drill mods
+        "Extraction Access": has_extraction_access, # has the ability to extract resources with the extractor
+        "Shredding Access": has_shredding_access, # has the ability to shred something into scrap
+        "All Planets Access": has_all_planets_access, # has the ability to travel to all planets
+        # Gateway chambers' activation (can reasonably activate the gateway chamber)
+        "Sylva Gatway Chamber Activation Access": has_sylva_gateway_chamber_activation_access,
+        "Desolo Gatway Chamber Activation Access": has_desolo_gateway_chamber_activation_access,
+        "Calidor Gatway Chamber Activation Access": has_calidor_gateway_chamber_activation_access,
+        "Vesania Gatway Chamber Activation Access": has_vesania_gateway_chamber_activation_access,
+        "Novus Gatway Chamber Activation Access": has_novus_gateway_chamber_activation_access,
+        "Glacio Gatway Chamber Activation Access": has_glacio_gateway_chamber_activation_access,
+        "Atrox Gatway Chamber Activation Access": has_atrox_gateway_chamber_activation_access,
+        "Any Gateway Chamber Activation Access": has_any_gateway_chamber_activation_access, # can activate at least one gateway chamber
+        # Cores (can reasonably activate the core)
+        "Sylva Core Activation Access": has_sylva_core_activation_access,
+        "Desolo Core Activation Access": has_desolo_core_activation_access,
+        "Calidor Core Activation Access": has_calidor_core_activation_access,
+        "Vesania Core Activation Access": has_vesania_core_activation_access,
+        "Novus Core Activation Access": has_novus_core_activation_access,
+        "Glacio Core Activation Access": has_glacio_core_activation_access,
+        "Atrox Core Activation Access": has_atrox_core_activation_access,
+        "Any Core Activation Access": has_any_core_activation_access, # can activate at least one core
+        "All Cores Activation Access": has_all_core_activation_access, # can activate all cores
+        # Printable items (has the ability to print the item)
+        "Packager Access": has_packager_access,
+        "Small Canister Access": has_small_canister_access,
+        "Small Generator Access": has_small_generator_access,
+        "Small Battery Access": has_small_battery_access,
+        "Boost Mod Access": has_boost_mod_access,
+        "Dynamite Access": has_dynamite_access,
+        "Small Trumpet Horn Access": has_small_trumpet_horn_access,
+        "Probe Scanner Access": has_probe_scanner_access,
+        "Medium Printer Access": has_medium_printer_access,
+        "Auto Arm Access": has_auto_arm_access,
+        "Medium Resource Canister Access": has_medium_resource_canister_access,
+        "Medium Solar Panel Access": has_medium_solar_panel_access,
+        "Medium Wind Turbine Access": has_medium_wind_turbine_access,
+        "Medium Battery Access": has_medium_battery_access,
+        "RTG Access": has_rtg_access,
+        "Tractor Access": has_tractor_access,
+        "Rail Post Bundle Access": has_rail_post_bundle_access,
+        "Smelting Furnace Access": has_smelting_furnace_access,
+        "Rail Engine Access": has_rail_engine_access,
     }
